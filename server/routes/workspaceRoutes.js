@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { protect } from '../middleware/authMiddleware.js';
+import { loadWorkspace, requireRole } from '../middleware/workspaceAccess.js';
+import { listWorkspaces, createWorkspace, addMember, updateMemberRole, removeMember, getActivity } from '../controllers/workspaceController.js';
+const router=Router(); router.use(protect);
+router.get('/',listWorkspaces); router.post('/',createWorkspace);
+router.post('/:workspaceId/members',loadWorkspace,requireRole('manager'),addMember);
+router.patch('/:workspaceId/members/:memberId',loadWorkspace,requireRole('admin'),updateMemberRole);
+router.delete('/:workspaceId/members/:memberId',loadWorkspace,requireRole('admin'),removeMember);
+router.get('/:workspaceId/activity',loadWorkspace,getActivity);
+export default router;

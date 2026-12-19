@@ -1,0 +1,28 @@
+import { useState } from 'react';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { CheckCircle2, Eye, EyeOff, Sparkles } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { useAuth } from '../context/useAuth';
+
+export default function AuthPage() {
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const [mode, setMode] = useState(
+    params.get('mode') === 'register' || (!params.has('mode') && pathname === '/register')
+      ? 'register'
+      : 'login',
+  );
+  const [show, setShow] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [busy, setBusy] = useState(false);
+  const { user, login, register } = useAuth();
+  const navigate = useNavigate();
+  if (user) return <Navigate to="/" replace />;
+  const submit = async (e) => {
+    e.preventDefault(); setBusy(true);
+    try { if (mode === 'login') await login({ email: form.email, password: form.password }); else await register(form); toast.success(mode === 'login' ? 'Welcome back!' : 'Your workspace is ready!'); navigate('/'); }
+    catch (error) { toast.error(error.response?.data?.message || 'Could not connect. Check that the API is running.'); }
+    finally { setBusy(false); }
+  };
+  return <div className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_.95fr]"><section className="relative hidden overflow-hidden bg-[#17152b] p-12 text-white lg:flex lg:flex-col lg:justify-between"><div className="absolute -right-28 -top-24 h-96 w-96 rounded-full bg-violet-600/30 blur-3xl"/><div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl"/><div className="relative flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-violet-600"><CheckCircle2 size={23}/></div><span className="text-xl font-extrabold">taskflow.</span></div><div className="relative max-w-lg"><div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-violet-200"><Sparkles size={13}/> A clearer way to get things done</div><h1 className="text-5xl font-bold leading-[1.12] tracking-tight">Make room for<br/><span className="text-violet-300">meaningful work.</span></h1><p className="mt-6 max-w-md text-base leading-7 text-slate-300">Bring your tasks, projects and plans together. Stay focused, see your progress and move forward with confidence.</p><div className="mt-10 grid grid-cols-3 gap-3">{[['01','Plan'],['02','Focus'],['03','Deliver']].map(([n,t]) => <div key={n} className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="text-xs text-violet-300">{n}</p><p className="mt-2 font-semibold">{t}</p></div>)}</div></div><p className="relative text-xs text-slate-500">TaskFlow · Personal productivity workspace</p></section><section className="grid place-items-center p-6 sm:p-12"><form onSubmit={submit} className="w-full max-w-md"><div className="mb-9 lg:hidden"><div className="mb-6 grid h-11 w-11 place-items-center rounded-2xl bg-violet-600 text-white"><CheckCircle2/></div><p className="text-xl font-extrabold">taskflow.</p></div><p className="text-xs font-bold uppercase tracking-[.2em] text-violet-600">{mode === 'login' ? 'Welcome back' : 'Get started'}</p><h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{mode === 'login' ? 'Sign in to your space' : 'Create your account'}</h2><p className="mt-2 text-sm text-slate-500">{mode === 'login' ? 'Pick up where you left off.' : 'A more organized day starts here.'}</p><div className="mt-8 space-y-4">{mode === 'register' && <label className="block text-sm font-semibold text-slate-700">Full name<input required maxLength="60" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"/></label>}<label className="block text-sm font-semibold text-slate-700">Email address<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"/></label><label className="block text-sm font-semibold text-slate-700">Password<div className="relative mt-1.5"><input required minLength="8" type={show ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters" className="w-full rounded-xl border border-slate-200 px-4 py-3 pr-12 font-normal outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"/><button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-3 text-slate-400">{show ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div></label></div><button disabled={busy} className="mt-7 w-full rounded-xl bg-violet-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:bg-violet-700 disabled:opacity-60">{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button><p className="mt-6 text-center text-sm text-slate-500">{mode === 'login' ? "Don't have an account?" : 'Already have an account?'} <button type="button" onClick={() => setMode(mode === 'login' ? 'register' : 'login')} className="font-bold text-violet-700 hover:text-violet-900">{mode === 'login' ? 'Create one' : 'Sign in'}</button></p></form></section></div>;
+}
